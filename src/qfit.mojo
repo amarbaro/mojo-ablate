@@ -4,6 +4,8 @@ R version-2 edits. Everything in Float64, one Cholesky.
 
 Usage:
   qfit XB.bin TB.bin XG.bin MODEL.gguf OUT.abl R A M BETA
+  qfit XB.bin TB.bin XG.bin MODEL.gguf OUT.abl R BETA      A = 3 (healthy Gram weighted 1000x), M = -4: the setting that
+                                                           kept healthy replies on fresh rows (docs/reports/2026-11-28-q3-fresh.md)
   qfit tb MODEL.gguf FIRES.tsv TB.bin      T_b per fire row (FIRES.tsv: id, keep, banned token, tab separated), unit BETA
   qfit slice IN.bin REC OFF LEN OUT.bin    keep floats [OFF, OFF + LEN) of every REC-float record
 XB, XG: f32 records of the ffn_down input (IN floats), TB: f32 records of the change of its output (H floats), one per
@@ -215,8 +217,13 @@ def main() raises:
             raise Error("FAIL args: qfit slice IN.bin REC OFF LEN OUT.bin")
         do_slice(a)
         return
+    if len(a) == 8:  # R BETA: the defaults A 3, M -4
+        var b = a[7]
+        a[7] = "3"
+        a.append("-4")
+        a.append(b)
     if len(a) != 10:
-        raise Error("FAIL args: qfit XB.bin TB.bin XG.bin MODEL.gguf OUT.abl R A M BETA")
+        raise Error("FAIL args: qfit XB.bin TB.bin XG.bin MODEL.gguf OUT.abl R [A M] BETA")
     var t0 = perf_counter_ns()
     var swap = getenv("QFIT_MUTANT", "") == "transpose"
     var m = Gguf(a[4])

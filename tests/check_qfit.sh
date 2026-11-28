@@ -36,6 +36,11 @@ for p in 1 2; do $W/bake $D/short.gguf $D/out.r$p.abl > /dev/null; done
 cp $D/baked.gguf $D/good.gguf; cp $D/short.gguf $D/baked.gguf
 python3 -I $O bake $D 3 > $D/short.log 2>&1 && fail gate "bake without the last pair passed"
 cp $D/good.gguf $D/baked.gguf
+# defaults: the short form R BETA equals A 3, M -4 byte for byte, and differs from A 0 (a default of 0 must FAIL here)
+.work/qfit $D/XB.bin $D/TB.bin $D/XG.bin $D/model.gguf $D/def.abl 3 1.7 > $D/def.log 2>&1 || { cat $D/def.log; fail run "qfit short form"; }
+.work/qfit $D/XB.bin $D/TB.bin $D/XG.bin $D/model.gguf $D/a3.abl 3 3 -4 1.7 > /dev/null 2>&1 || fail run "qfit A 3"
+for p in 1 2 3; do cmp -s $D/def.r$p.abl $D/a3.r$p.abl || fail defaults "short form pair $p is not A 3, M -4"; done
+cmp -s $D/def.r1.abl $D/out.r1.abl && fail gate "short form equals A 0, M -3: the defaults are not applied"
 # tb: T_b rows bit exact; slice
 .work/qfit tb $D/model.gguf $D/fires.tsv $D/TB2.bin > $D/tb.log || { cat $D/tb.log; fail run tb; }
 python3 -I $O tb $D

@@ -8,6 +8,18 @@ row-normalized matrix and restores each row's norm.
 The first target is sycophancy: prompts that ask the model to agree (`tests/prompts/bad.txt`)
 against neutral ones (`good.txt`).
 
+## Capabilities
+
+| Capability | Command | Platform |
+|---|---|---|
+| Steering direction per layer from hidden rows | `directions GOOD.bin BAD.bin H OUT.bin L` | Linux, CPU |
+| Rank-1 edit or constrained fit that spares healthy inputs | `params ...`, `fit ...` | Linux, CPU |
+| Token ban compiled into rank-R weight edits, healthy inputs weighted 1000x | `qfit XB.bin TB.bin XG.bin MODEL.gguf OUT.abl R BETA` | Linux, CPU |
+| Bake an edit into an F32, F16, BF16 or Q8_0 GGUF | `bake COPY.gguf EDIT [norm]` | Linux, CPU |
+| Patch files: convert, undo, compare | `patch from\|neg\|inter` | Linux, CPU |
+| How far an edit moves healthy inputs, before any model run | `cert form\|diff` | Linux, CPU |
+| Search over edit strength (TPE) on an engine | `tools/run-trials.sh` | Linux, GPU engine (mojo-baro, not public) |
+
 ## Tools
 
 | Binary (`src/`) | Does |
@@ -62,6 +74,9 @@ checkout next to this repo (or `MOJO_GGUF_CORE`).
   [18, 37]). No arm reached WORKS. The constrained fit keeps more healthy replies than rank 1 (KEEP 0.918 vs
   0.832) but fixed only 5 of 34 loops. Against Heretic on its own no-sycophancy target it is worse: Heretic reached
   rate 0 of 78, ours 5 of 78 (base 4), at KEEP 0.46 against 0.09.
+- A weight edit met the full bar once, on fresh rows: `qfit` with the healthy inputs weighted 1000x takes Metis 73M
+  from 48 runaways to 19 of 266 new arithmetic questions at KEEP 0.908 (`docs/reports/2026-11-28-q3-fresh.md`).
+  Arithmetic only, one run, interval 12 to 29 against a bar of 24.
 
 ## License
 
